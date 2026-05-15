@@ -1,0 +1,654 @@
+{% comment %}
+  Service Hero Section
+  A full-width hero banner with background image, overlay, badge, heading, text, and CTA buttons.
+  Fully responsive with Shopify customizer support.
+{% endcomment %}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+<style>
+  .service-hero-section--{{ section.id }} {
+    --color-brand-green: {{ section.settings.color_green }};
+    --color-brand-navy: {{ section.settings.color_navy }};
+    --color-overlay: {{ section.settings.overlay_color }};
+    --overlay-opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
+    --section-min-height: {{ section.settings.min_height }}px;
+    font-family: 'Roboto', sans-serif;
+    position: relative;
+    width: 100%;
+    min-height: var(--section-min-height);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Background Image */
+  .service-hero__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: 0;
+  }
+
+  /* Overlay */
+  .service-hero__overlay {
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-overlay);
+    opacity: var(--overlay-opacity);
+    z-index: 1;
+  }
+
+  /* Bottom fade — blended vs sharp */
+  .service-hero__bottom-fade {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .service-hero__bottom-fade--blended {
+    height: 120px;
+    background: linear-gradient(to bottom, transparent, #ffffff);
+  }
+
+  .service-hero__bottom-fade--sharp {
+    height: 0;
+  }
+
+  /* Wrapper */
+  .service-hero__wrapper {
+    position: relative;
+    display: flex;
+    z-index: 3;
+    align-items: center;
+    {% if section.settings.content_alignment == 'left' %}
+    justify-content: flex-start;
+    {% elsif section.settings.content_alignment == 'right' %}
+    justify-content: flex-end;
+    {% else %}
+    justify-content: center;
+    {% endif %}
+    width: 100%;
+    max-width: {{ section.settings.content_max_width }}px;
+    margin: 0 auto;
+    padding: {{ section.settings.vertical_padding }}px {{ section.settings.horizontal_padding }}px;
+  }
+
+  /* Content */
+  .service-hero__content {
+    max-width: {{ section.settings.text_max_width }}px;
+    display: flex;
+    {% if section.settings.text_alignment == 'left' %}
+    align-items: flex-start;
+    text-align: left;
+    {% elsif section.settings.text_alignment == 'right' %}
+    align-items: flex-end;
+    text-align: right;
+    {% else %}
+    align-items: center;
+    text-align: center;
+    {% endif %}
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Badge */
+  .service-hero__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--color-brand-green);
+    color: #ffffff;
+    font-family: 'Roboto', sans-serif;
+    font-size: {{ section.settings.badge_font_size }}px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 999px;
+    width: fit-content;
+  }
+
+  .service-hero__badge svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  /* Heading */
+  .service-hero__heading {
+    margin: 0;
+    color: #ffffff;
+    text-align: inherit;
+    font-family: 'Roboto', sans-serif;
+    font-size: {{ section.settings.heading_font_size }}px;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  /* Subtext */
+  .service-hero__text {
+    margin: 0;
+    text-align: inherit;
+    color: rgba(255, 255, 255, 0.85);
+    font-family: 'Roboto', sans-serif;
+    font-size: {{ section.settings.body_font_size }}px;
+    font-weight: 400;
+    line-height: 1.65;
+    max-width: 480px;
+  }
+
+  /* Buttons */
+  .service-hero__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-top: 4px;
+  }
+
+  .service-hero__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Roboto', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    padding: 14px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    border: 2px solid transparent;
+  }
+
+  .service-hero__btn--primary {
+    background-color: var(--color-brand-green);
+    color: #ffffff;
+    border-color: var(--color-brand-green);
+  }
+
+  .service-hero__btn--primary:hover {
+    background-color: transparent;
+    color: var(--color-brand-green);
+    border-color: var(--color-brand-green);
+  }
+
+  .service-hero__btn--secondary {
+    background-color: transparent;
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.5);
+  }
+
+  .service-hero__btn--secondary:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.85);
+  }
+
+  .service-hero__btn svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+
+  .service-hero__btn--primary:hover svg {
+    transform: translateX(3px);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    .service-hero__heading {
+      font-size: clamp(28px, 5vw, {{ section.settings.heading_font_size }}px);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .service-hero-section--{{ section.id }} {
+      --section-min-height: {{ section.settings.mobile_min_height }}px;
+      align-items: flex-end;
+    }
+
+    .service-hero__wrapper {
+      padding: 60px 20px {{ section.settings.vertical_padding }}px;
+    }
+
+    .service-hero__heading {
+      font-size: clamp(26px, 8vw, 40px);
+    }
+
+    .service-hero__text {
+      font-size: 15px;
+      max-width: 100%;
+    }
+
+    .service-hero__buttons {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .service-hero__btn {
+      justify-content: center;
+      width: 100%;
+    }
+  }
+</style>
+
+<section
+  class="service-hero-section--{{ section.id }}"
+  aria-label="{{ section.settings.heading | escape }}"
+>
+
+  {%- if section.settings.bg_image != blank -%}
+    <img
+      class="service-hero__bg"
+      src="{{ section.settings.bg_image | image_url: width: 2000 }}"
+      srcset="
+        {{ section.settings.bg_image | image_url: width: 768 }} 768w,
+        {{ section.settings.bg_image | image_url: width: 1200 }} 1200w,
+        {{ section.settings.bg_image | image_url: width: 2000 }} 2000w
+      "
+      sizes="100vw"
+      alt="{{ section.settings.bg_image.alt | default: '' | escape }}"
+      loading="eager"
+      fetchpriority="high"
+    >
+  {%- else -%}
+    <div class="service-hero__bg" style="background-color: {{ section.settings.color_navy }};"></div>
+  {%- endif -%}
+
+  <div class="service-hero__overlay"></div>
+
+  <div class="service-hero__wrapper">
+    <div class="service-hero__content">
+
+      {%- if section.settings.show_badge and section.settings.badge_text != blank -%}
+        <span class="service-hero__badge">
+          {%- if section.settings.show_badge_icon -%}
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              {%- case section.settings.badge_icon -%}
+                {%- when 'check_circle' -%}
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                  <polyline points="22 4 12 14.01 9 11.01"/>
+                {%- when 'star' -%}
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                {%- when 'shield' -%}
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                {%- when 'wrench' -%}
+                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                {%- when 'clock' -%}
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                {%- when 'zap' -%}
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                {%- when 'award' -%}
+                  <circle cx="12" cy="8" r="7"/>
+                  <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>
+                {%- else -%}
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                  <line x1="12" y1="22.08" x2="12" y2="12"/>
+              {%- endcase -%}
+            </svg>
+          {%- endif -%}
+          {{ section.settings.badge_text }}
+        </span>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <{{ section.settings.heading_tag }} class="service-hero__heading">
+          {{ section.settings.heading }}
+        </{{ section.settings.heading_tag }}>
+      {%- endif -%}
+
+      {%- if section.settings.subtext != blank -%}
+        <p class="service-hero__text">{{ section.settings.subtext }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.show_buttons -%}
+        <div class="service-hero__buttons">
+
+          {%- if section.settings.btn_primary_label != blank -%}
+            <a
+              href="{{ section.settings.btn_primary_url }}"
+              class="service-hero__btn service-hero__btn--primary"
+              {% if section.settings.btn_primary_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+            >
+              {{ section.settings.btn_primary_label }}
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.btn_secondary_label != blank -%}
+            <a
+              href="{{ section.settings.btn_secondary_url }}"
+              class="service-hero__btn service-hero__btn--secondary"
+              {% if section.settings.btn_secondary_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+            >
+              {{ section.settings.btn_secondary_label }}
+            </a>
+          {%- endif -%}
+
+        </div>
+      {%- endif -%}
+
+    </div>
+  </div>
+
+  <div class="service-hero__bottom-fade service-hero__bottom-fade--{% if section.settings.bottom_style == 'blended' %}blended{% else %}sharp{% endif %}"></div>
+
+</section>
+
+{% schema %}
+{
+  "name": "project Hero 2",
+  "tag": "section",
+  "class": "service-hero-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Background"
+    },
+    {
+      "type": "image_picker",
+      "id": "bg_image",
+      "label": "Background Image"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay Color",
+      "default": "#021A3A"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay Opacity",
+      "min": 0,
+      "max": 95,
+      "step": 5,
+      "unit": "%",
+      "default": 65
+    },
+    {
+      "type": "select",
+      "id": "bottom_style",
+      "label": "Bottom Edge Style",
+      "options": [
+        { "value": "blended", "label": "Blended (Fade to White)" },
+        { "value": "sharp", "label": "Sharp Edge" }
+      ],
+      "default": "blended",
+      "info": "Controls how the section's bottom edge transitions"
+    },
+    {
+      "type": "header",
+      "content": "Layout & Spacing"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "Content Box Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "min_height",
+      "label": "Desktop Min Height (px)",
+      "min": 300,
+      "max": 900,
+      "step": 20,
+      "unit": "px",
+      "default": 480
+    },
+    {
+      "type": "range",
+      "id": "mobile_min_height",
+      "label": "Mobile Min Height (px)",
+      "min": 300,
+      "max": 900,
+      "step": 20,
+      "unit": "px",
+      "default": 560
+    },
+    {
+      "type": "range",
+      "id": "content_max_width",
+      "label": "Wrapper Max Width (px)",
+      "min": 900,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "default": 1280
+    },
+    {
+      "type": "range",
+      "id": "text_max_width",
+      "label": "Content Max Width (px)",
+      "min": 300,
+      "max": 800,
+      "step": 20,
+      "unit": "px",
+      "default": 600
+    },
+    {
+      "type": "range",
+      "id": "vertical_padding",
+      "label": "Vertical Padding (px)",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "horizontal_padding",
+      "label": "Horizontal Padding (px)",
+      "min": 16,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Brand Colors"
+    },
+    {
+      "type": "color",
+      "id": "color_green",
+      "label": "Brand Green",
+      "default": "#31AA40"
+    },
+    {
+      "type": "color",
+      "id": "color_navy",
+      "label": "Brand Navy",
+      "default": "#021A3A"
+    },
+    {
+      "type": "header",
+      "content": "Badge"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badge",
+      "label": "Show Badge",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badge_icon",
+      "label": "Show Badge Icon",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "badge_icon",
+      "label": "Badge Icon",
+      "options": [
+        { "value": "package", "label": "Package / Box" },
+        { "value": "check_circle", "label": "Check Circle" },
+        { "value": "star", "label": "Star" },
+        { "value": "shield", "label": "Shield" },
+        { "value": "wrench", "label": "Wrench / Tool" },
+        { "value": "clock", "label": "Clock" },
+        { "value": "zap", "label": "Lightning" },
+        { "value": "award", "label": "Award / Ribbon" }
+      ],
+      "default": "package",
+      "visible_if": "{{ section.settings.show_badge_icon }}"
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Badge Text",
+      "default": "Service"
+    },
+    {
+      "type": "range",
+      "id": "badge_font_size",
+      "label": "Badge Font Size (px)",
+      "min": 10,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading Text",
+      "default": "Total confidence service and installation."
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading HTML Tag",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" }
+      ],
+      "default": "h1"
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size",
+      "label": "Heading Font Size (px)",
+      "min": 28,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 52
+    },
+    {
+      "type": "header",
+      "content": "Body Text"
+    },
+    {
+      "type": "textarea",
+      "id": "subtext",
+      "label": "Body Text",
+      "default": "Fast, reliable service and support for commercial kitchen equipment — from authorized warranty work to evening service and emergency response."
+    },
+    {
+      "type": "range",
+      "id": "body_font_size",
+      "label": "Body Font Size (px)",
+      "min": 13,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Buttons"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_buttons",
+      "label": "Show Buttons",
+      "default": true,
+      "info": "Toggle to show or hide all buttons"
+    },
+    {
+      "type": "text",
+      "id": "btn_primary_label",
+      "label": "Primary Button Label",
+      "default": "Get Support"
+    },
+    {
+      "type": "url",
+      "id": "btn_primary_url",
+      "label": "Primary Button URL"
+    },
+    {
+      "type": "checkbox",
+      "id": "btn_primary_new_tab",
+      "label": "Open Primary Button in New Tab",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "btn_secondary_label",
+      "label": "Secondary Button Label",
+      "default": "Equipment Emergency?"
+    },
+    {
+      "type": "url",
+      "id": "btn_secondary_url",
+      "label": "Secondary Button URL"
+    },
+    {
+      "type": "checkbox",
+      "id": "btn_secondary_new_tab",
+      "label": "Open Secondary Button in New Tab",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Service Hero",
+      "category": "Hero"
+    }
+  ]
+}
+{% endschema %}
